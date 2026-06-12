@@ -1,0 +1,82 @@
+<resources>
+    <string name="fttzk_app_name">Little Reads Live</string>
+
+    <!-- shared -->
+    <string name="fttzk_price">£%1$.2f</string>
+
+    <!-- category labels -->
+    <string name="fttzk_category_fiction">Fiction</string>
+    <string name="fttzk_category_childrens">Children\'s</string>
+    <string name="fttzk_category_non_fiction">Non-Fiction</string>
+    <string name="fttzk_category_educational">Educational</string>
+
+    <!-- top bar titles -->
+    <string name="fttzk_top_bar_home_title">Little Reads Live</string>
+    <string name="fttzk_top_bar_cart_title">My Basket</string>
+    <string name="fttzk_top_bar_checkout_title">Checkout</string>
+    <string name="fttzk_top_bar_orders_title">My Orders</string>
+    <string name="fttzk_top_bar_settings_title">Settings</string>
+    <string name="fttzk_top_bar_product_details_title">Book Details</string>
+
+    <!-- bottom bar navigation item titles -->
+    <string name="fttzk_bottom_bar_nav_item_home_title">Books</string>
+    <string name="fttzk_bottom_bar_nav_item_cart_title">Basket</string>
+    <string name="fttzk_bottom_bar_nav_item_orders_title">Orders</string>
+    <string name="fttzk_bottom_bar_nav_item_settings_title">Settings</string>
+
+    <!-- onboarding screen -->
+    <string name="fttzk_page_1_title">Every Story Begins Here</string>
+    <string name="fttzk_page_2_title">Curated for Young Minds</string>
+    <string name="fttzk_page_3_title">Reserve In Store Today</string>
+    <string name="fttzk_page_1_description">Browse our handpicked catalogue of fiction, non-fiction, children\'s books and educational titles — all in one beautiful place.</string>
+    <string name="fttzk_page_2_description">From classic picture books to challenging reads, our collection grows with your child. Discover authors and series you\'ll love returning to.</string>
+    <string name="fttzk_page_3_description">Add books to your basket and place a reservation order. Your selection will be ready and waiting for you in store within 24 hours.</string>
+    <string name="fttzk_next_button_title">Next</string>
+    <string name="fttzk_start_button_title">Start</string>
+    <string name="fttzk_skip_button_title">Skip</string>
+
+    <!-- home/products screen -->
+    <string name="fttzk_products_state_empty_primary_text">No books available right now</string>
+
+    <!-- product details screen -->
+    <string name="fttzk_product_details_state_empty_primary_text">No information available for this book</string>
+    <string name="fttzk_product_image_description">Book cover image</string>
+    <string name="fttzk_button_add_to_cart_label">Add to Basket</string>
+
+    <!-- cart screen -->
+    <string name="fttzk_cart_state_empty_primary_text">Your basket is empty — browse our collection to get started</string>
+    <string name="fttzk_button_place_order_label">Reserve Books • £%1$.2f</string>
+    <string name="fttzk_increase_quantity_icon_description">Increase quantity</string>
+    <string name="fttzk_decrease_quantity_icon_description">Decrease quantity</string>
+    <string name="fttzk_delete_item_icon_description">Remove item</string>
+
+    <!-- orders screen -->
+    <string name="fttzk_orders_state_empty_primary_text">No orders yet — start browsing our books</string>
+    <string name="fttzk_order_number">Order #%1$s</string>
+    <string name="fttzk_order_customer">Customer: %1$s %2$s</string>
+
+    <!-- checkout screen -->
+    <string name="fttzk_checkout_text_field_first_name">First Name</string>
+    <string name="fttzk_checkout_text_field_last_name">Last Name</string>
+    <string name="fttzk_checkout_text_field_email">Email Address</string>
+    <string name="fttzk_button_confirm_order_label">Confirm Reservation</string>
+
+    <!-- checkout dialog -->
+    <string name="fttzk_checkout_dialog_title">Reservation Confirmed!</string>
+    <string name="fttzk_checkout_dialog_order_number">Order number: #%1$s</string>
+    <string name="fttzk_checkout_dialog_processing_message">Your books are reserved and will be ready in store within 24 hours.</string>
+
+    <!-- settings screen -->
+    <string name="fttzk_settings_screen_company_label">Company</string>
+    <string name="fttzk_settings_screen_version_label">Version</string>
+    <string name="fttzk_settings_screen_customer_support_label">Customer Support</string>
+    <string name="fttzk_company_name">Little Life Crafters Ltd</string>
+    <string name="fttzk_app_version">1.0.0</string>
+    <string name="fttzk_customer_support_link">https://little-life-crafters.life</string>
+
+    <!-- clear cart dialog -->
+    <string name="fttzk_clear_cart_dialog_title">Clear Basket?</string>
+    <string name="fttzk_clear_card_dialog_text">Are you sure you want to remove all books from your basket?</string>
+    <string name="fttzk_button_confirm_clear_cart_title">Confirm</string>
+    <string name="fttzk_button_cancel_clear_cart_title">Cancel</string>
+</resources>
