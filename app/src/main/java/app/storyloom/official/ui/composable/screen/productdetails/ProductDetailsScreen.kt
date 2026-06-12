@@ -22,10 +22,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material.icons.rounded.AddShoppingCart
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -53,12 +53,15 @@ import app.storyloom.official.data.model.Product
 import app.storyloom.official.ui.composable.shared.STRYLContentWrapper
 import app.storyloom.official.ui.composable.shared.STRYLEmptyView
 import app.storyloom.official.ui.state.DataUiState
-import app.storyloom.official.ui.theme.Accent
+import app.storyloom.official.ui.theme.AccentContainer
 import app.storyloom.official.ui.theme.Background
 import app.storyloom.official.ui.theme.Border
 import app.storyloom.official.ui.theme.Muted
+import app.storyloom.official.ui.theme.OnAccentContainer
+import app.storyloom.official.ui.theme.OnPrimaryContainer
 import app.storyloom.official.ui.theme.OnSurface
 import app.storyloom.official.ui.theme.Primary
+import app.storyloom.official.ui.theme.PrimaryContainer
 import app.storyloom.official.ui.theme.Surface
 import app.storyloom.official.ui.viewmodel.ProductDetailsViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -122,30 +125,34 @@ private fun ProductDetailsPopulated(product: Product, onAddToCart: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize().background(Background)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 100.dp),
+            contentPadding = PaddingValues(bottom = 110.dp),
         ) {
-            // Scrollable image gallery — edge to edge, no rounding
+            // Scrollable image gallery — rounded bottom corners
             item {
                 Box {
-                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth().height(320.dp)) { page ->
+                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth().height(340.dp)) { page ->
                         AsyncImage(
                             model = galleryImages[page],
                             contentDescription = product.title,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)),
                             contentScale = ContentScale.Crop,
                         )
                     }
-                    // Dots
+                    // Pill-shaped dots
                     Row(
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         repeat(galleryImages.size) { index ->
+                            val isActive = index == pagerState.currentPage
                             Box(
                                 modifier = Modifier
-                                    .size(if (index == pagerState.currentPage) 10.dp else 7.dp)
+                                    .height(8.dp)
+                                    .width(if (isActive) 24.dp else 8.dp)
                                     .clip(CircleShape)
-                                    .background(if (index == pagerState.currentPage) Color.White else Color.White.copy(alpha = 0.5f)),
+                                    .background(if (isActive) Color.White else Color.White.copy(alpha = 0.5f)),
                             )
                         }
                     }
@@ -154,36 +161,36 @@ private fun ProductDetailsPopulated(product: Product, onAddToCart: () -> Unit) {
 
             item {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    // Category chip
+                    // Category badge
                     Surface(
                         shape = RoundedCornerShape(100.dp),
-                        color = Color.Transparent,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(100.dp)),
+                        color = AccentContainer,
                     ) {
                         Text(
                             stringResource(product.category.titleRes),
                             style = MaterialTheme.typography.labelSmall,
-                            color = Accent,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(vertical = 2.dp),
+                            color = OnAccentContainer,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                         )
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(10.dp))
 
                     // Title
                     Text(
                         product.title,
-                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp),
+                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp),
                         color = OnSurface,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(10.dp))
+                    HorizontalDivider(color = Border)
+                    Spacer(Modifier.height(10.dp))
 
                     // Description
                     Text(
                         product.description,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                         color = Muted,
                     )
                 }
@@ -192,7 +199,7 @@ private fun ProductDetailsPopulated(product: Product, onAddToCart: () -> Unit) {
 
         // Floating sticky bottom bar
         Column(modifier = Modifier.align(Alignment.BottomCenter)) {
-            // Cart added feedback banner (editorial: thin surface bar with checkmark)
+            // Cart added feedback banner
             AnimatedVisibility(
                 visible = cartAdded,
                 enter = slideInVertically { it },
@@ -205,16 +212,26 @@ private fun ProductDetailsPopulated(product: Product, onAddToCart: () -> Unit) {
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Divider(
+                    Box(
                         modifier = Modifier
-                            .width(1.dp)
-                            .height(20.dp),
-                        color = Border,
-                    )
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(PrimaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = OnPrimaryContainer,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                     Spacer(Modifier.width(10.dp))
-                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Primary, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Added to cart", style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = OnSurface)
+                    Text(
+                        stringResource(R.string.fttzk_added_to_cart_message),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                        color = OnSurface,
+                    )
                 }
             }
 
@@ -223,25 +240,34 @@ private fun ProductDetailsPopulated(product: Product, onAddToCart: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Surface)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    "£${product.price}",
+                    "£${"%.2f".format(product.price)}",
                     style = MaterialTheme.typography.headlineMedium,
                     color = Primary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                 )
-                Button(
+                FilledTonalButton(
                     onClick = {
                         onAddToCart()
                         cartAdded = true
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Primary),
-                    shape = RoundedCornerShape(100.dp),
+                    shape = RoundedCornerShape(16.dp),
                 ) {
-                    Text(stringResource(R.string.fttzk_button_add_to_cart_label), color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Icon(
+                        Icons.Rounded.AddShoppingCart,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.fttzk_button_add_to_cart_label).uppercase(),
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp,
+                    )
                 }
             }
         }
