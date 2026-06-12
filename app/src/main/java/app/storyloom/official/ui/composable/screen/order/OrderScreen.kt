@@ -1,6 +1,7 @@
 package app.storyloom.official.ui.composable.screen.order
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,9 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,12 +33,13 @@ import app.storyloom.official.data.entity.OrderEntity
 import app.storyloom.official.ui.composable.shared.STRYLContentWrapper
 import app.storyloom.official.ui.composable.shared.STRYLEmptyView
 import app.storyloom.official.ui.state.DataUiState
+import app.storyloom.official.ui.theme.AccentContainer
 import app.storyloom.official.ui.theme.Background
+import app.storyloom.official.ui.theme.Border
 import app.storyloom.official.ui.theme.Muted
+import app.storyloom.official.ui.theme.OnAccentContainer
 import app.storyloom.official.ui.theme.OnSurface
 import app.storyloom.official.ui.theme.Primary
-import app.storyloom.official.ui.theme.Success
-import app.storyloom.official.ui.theme.Surface
 import app.storyloom.official.ui.viewmodel.OrderViewModel
 import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
@@ -87,13 +90,13 @@ private fun OrdersContent(
 @Composable
 private fun OrderCard(order: OrderEntity) {
     val formatter = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm")
-    Card(
+    OutlinedCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = Background),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Border),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -101,24 +104,26 @@ private fun OrderCard(order: OrderEntity) {
             ) {
                 Text(
                     stringResource(R.string.fttzk_order_number, order.orderNumber),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     color = OnSurface,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                 )
                 Surface(
                     shape = RoundedCornerShape(100.dp),
-                    color = Success.copy(alpha = 0.12f),
+                    color = AccentContainer,
                 ) {
                     Text(
-                        "Completed",
+                        stringResource(R.string.fttzk_order_status_completed),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Success,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        color = OnAccentContainer,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                     )
                 }
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
+            HorizontalDivider(color = Border)
+            Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(R.string.fttzk_order_customer, order.customerFirstName, order.customerLastName),
                 style = MaterialTheme.typography.bodyMedium,
@@ -132,7 +137,7 @@ private fun OrderCard(order: OrderEntity) {
                     maxLines = 2,
                 )
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -146,7 +151,7 @@ private fun OrderCard(order: OrderEntity) {
                     "£${"%.2f".format(order.price)}",
                     style = MaterialTheme.typography.bodyLarge,
                     color = Primary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                 )
             }
         }
