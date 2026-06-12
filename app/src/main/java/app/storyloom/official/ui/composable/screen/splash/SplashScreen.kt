@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,7 +30,7 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import app.storyloom.official.R
 import app.storyloom.official.ui.theme.Background
-import app.storyloom.official.ui.theme.OnSurface
+import app.storyloom.official.ui.theme.OnSurfaceVariant
 import app.storyloom.official.ui.theme.Primary
 import app.storyloom.official.ui.viewmodel.STRYLSplashVM
 import org.koin.androidx.compose.koinViewModel
@@ -73,7 +74,7 @@ private fun SplashContent(modifier: Modifier = Modifier) {
                 .fillMaxHeight(0.55f),
         ) {
             AsyncImage(
-                model = "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800",
+                model = "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=800",
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
@@ -91,22 +92,22 @@ private fun SplashContent(modifier: Modifier = Modifier) {
         ) {
             AsyncImage(
                 model = R.drawable.icon,
-                contentDescription = "Little Reads Live",
+                contentDescription = stringResource(R.string.fttzk_app_name),
                 modifier = Modifier.size(80.dp),
                 contentScale = ContentScale.Fit,
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                "Little Reads Live",
+                stringResource(R.string.fttzk_app_name),
                 style = MaterialTheme.typography.headlineMedium,
                 color = Primary,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Books for every young reader",
+                "Every story, woven together",
                 style = MaterialTheme.typography.bodyMedium,
-                color = OnSurface.copy(alpha = 0.6f),
+                color = OnSurfaceVariant,
             )
         }
     }
