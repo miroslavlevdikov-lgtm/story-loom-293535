@@ -1,7 +1,6 @@
 package app.storyloom.official.ui.composable.screen.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,14 +12,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddShoppingCart
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -49,8 +55,12 @@ import app.storyloom.official.ui.theme.Accent
 import app.storyloom.official.ui.theme.Background
 import app.storyloom.official.ui.theme.Border
 import app.storyloom.official.ui.theme.Muted
+import app.storyloom.official.ui.theme.OnAccentContainer
+import app.storyloom.official.ui.theme.AccentContainer
 import app.storyloom.official.ui.theme.OnSurface
 import app.storyloom.official.ui.theme.Primary
+import app.storyloom.official.ui.theme.PrimaryContainer
+import app.storyloom.official.ui.theme.OnPrimaryContainer
 import app.storyloom.official.ui.theme.Surface
 import app.storyloom.official.ui.viewmodel.ProductViewModel
 import org.koin.androidx.compose.koinViewModel
@@ -86,6 +96,7 @@ private fun HomeContent(
                 ProductsPopulated(
                     products = products,
                     onNavigateToProductDetails = onNavigateToProductDetails,
+                    onAddProductToCart = onAddProductToCart,
                 )
             },
             dataEmpty = {
@@ -103,35 +114,28 @@ private fun ProductsPopulated(
     products: List<Product>,
     modifier: Modifier = Modifier,
     onNavigateToProductDetails: (productId: Int) -> Unit,
+    onAddProductToCart: (productId: Int) -> Unit,
 ) {
     var selectedCategory by remember { mutableStateOf<ProductCategory?>(null) }
     val categories = ProductCategory.entries
     val filteredProducts = if (selectedCategory != null) products.filter { it.category == selectedCategory } else products
     val heroProduct = filteredProducts.firstOrNull()
-    val gridProducts = filteredProducts.drop(1)
+    val listProducts = filteredProducts.drop(1)
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        // Hero product
-        heroProduct?.let { hero ->
-            item {
-                HeroCard(product = hero, onClick = { onNavigateToProductDetails(hero.id) })
-                Spacer(Modifier.height(16.dp))
-            }
-        }
-
-        // Category chips (pill-shaped with border, no fill)
+        // Category chips (filled pill style)
         item {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(bottom = 16.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item {
                     CategoryChip(
-                        label = "All",
+                        label = "All Titles",
                         selected = selectedCategory == null,
                         onClick = { selectedCategory = null },
                     )
@@ -146,50 +150,56 @@ private fun ProductsPopulated(
             }
         }
 
-        // Section header
+        // Hero / featured product banner
+        heroProduct?.let { hero ->
+            item {
+                HeroCard(
+                    product = hero,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    onClick = { onNavigateToProductDetails(hero.id) },
+                )
+            }
+        }
+
         item {
-            Text(
-                "Browse Our Collection",
-                style = MaterialTheme.typography.titleLarge,
-                color = OnSurface,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            HorizontalDivider(
+                color = Border,
+                thickness = 1.dp,
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
 
-        // Staggered 2-column grid
-        val rows = gridProducts.chunked(2)
-        itemsIndexed(rows) { rowIndex, row ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                row.forEachIndexed { colIndex, product ->
-                    // Alternating heights: left col 180dp, right col 240dp per row, swapping
-                    val height = if ((rowIndex + colIndex) % 2 == 0) 180.dp else 240.dp
-                    ProductGridCard(
-                        product = product,
-                        height = height,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigateToProductDetails(product.id) },
-                    )
-                }
-                if (row.size == 1) {
-                    Spacer(Modifier.weight(1f))
-                }
-            }
+        // Section header
+        item {
+            Text(
+                stringResource(R.string.fttzk_home_section_header),
+                style = MaterialTheme.typography.titleLarge,
+                color = OnSurface,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = MaterialTheme.typography.titleLarge.fontSize.times(1.1f),
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+
+        // Large cards, single column — prominent top image, details below
+        items(listProducts) { product ->
+            LargeProductCard(
+                product = product,
+                modifier = Modifier.padding(horizontal = 16.dp),
+                onClick = { onNavigateToProductDetails(product.id) },
+                onAddToCart = { onAddProductToCart(product.id) },
+            )
         }
     }
 }
 
 @Composable
-private fun HeroCard(product: Product, onClick: () -> Unit) {
+private fun HeroCard(product: Product, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(220.dp)
+            .height(240.dp)
+            .clip(RoundedCornerShape(32.dp))
             .clickable(onClick = onClick),
     ) {
         AsyncImage(
@@ -201,8 +211,24 @@ private fun HeroCard(product: Product, onClick: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))),
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))),
         )
+        // Accent badge overlay
+        Surface(
+            shape = RoundedCornerShape(100.dp),
+            color = Accent,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp),
+        ) {
+            Text(
+                "Featured",
+                style = MaterialTheme.typography.labelSmall,
+                color = OnAccentContainer,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        }
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
@@ -211,7 +237,7 @@ private fun HeroCard(product: Product, onClick: () -> Unit) {
             Text(
                 stringResource(product.category.titleRes),
                 style = MaterialTheme.typography.labelSmall,
-                color = Accent,
+                color = Color.White.copy(alpha = 0.85f),
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
@@ -221,9 +247,9 @@ private fun HeroCard(product: Product, onClick: () -> Unit) {
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                "£${product.price}",
+                "£${"%.2f".format(product.price)}",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.85f),
+                color = Color.White.copy(alpha = 0.9f),
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -232,61 +258,107 @@ private fun HeroCard(product: Product, onClick: () -> Unit) {
 
 @Composable
 private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(100.dp))
-            .border(1.dp, if (selected) Primary else Border, RoundedCornerShape(100.dp))
-            .background(if (selected) Primary.copy(alpha = 0.1f) else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 7.dp),
+    Surface(
+        shape = RoundedCornerShape(100.dp),
+        color = if (selected) Primary else PrimaryContainer,
+        modifier = Modifier.clickable(onClick = onClick),
     ) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
-            color = if (selected) Primary else Muted,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) Color.White else OnPrimaryContainer,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp),
         )
     }
 }
 
 @Composable
-private fun ProductGridCard(
+private fun LargeProductCard(
     product: Product,
-    height: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    onAddToCart: () -> Unit,
 ) {
-    Card(
+    ElevatedCard(
         modifier = modifier
-            .height(height)
+            .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(32.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = Surface),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
     ) {
         Column {
-            AsyncImage(
-                model = product.imageUrl,
-                contentDescription = product.title,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentScale = ContentScale.Crop,
-            )
-            Column(modifier = Modifier.padding(10.dp)) {
+            Box {
+                AsyncImage(
+                    model = product.imageUrl,
+                    contentDescription = product.title,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentScale = ContentScale.Crop,
+                )
+                // Accent category badge overlay
+                Surface(
+                    shape = RoundedCornerShape(100.dp),
+                    color = AccentContainer,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(14.dp),
+                ) {
+                    Text(
+                        stringResource(product.category.titleRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = OnAccentContainer,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+            }
+            Column(modifier = Modifier.padding(18.dp)) {
                 Text(
                     product.title,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                    style = MaterialTheme.typography.titleLarge,
                     color = OnSurface,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 2,
                 )
+                Spacer(Modifier.height(6.dp))
                 Text(
-                    "£${product.price}",
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
-                    color = Primary,
-                    fontWeight = FontWeight.Bold,
+                    product.description,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    color = Muted,
+                    maxLines = 3,
                 )
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "£${"%.2f".format(product.price)}",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Primary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    FilledTonalButton(
+                        onClick = onAddToCart,
+                        shape = RoundedCornerShape(100.dp),
+                    ) {
+                        Icon(
+                            Icons.Rounded.AddShoppingCart,
+                            contentDescription = stringResource(R.string.fttzk_button_add_to_cart_label),
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(R.string.fttzk_button_add_to_cart_label).uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
             }
         }
     }
