@@ -145,7 +145,7 @@ private fun OnboardingScreenContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     repeat(onboardingPagesContent.size) { index ->
                         val isActive = index == pagerState.currentPage
                         Box(
